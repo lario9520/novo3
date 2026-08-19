@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Acessos — Protegido</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { 
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); 
+            min-height: 100vh; 
+            padding: 2rem; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+        }
+        .card { 
+            background: white; 
+            border-radius: 16px; 
+            padding: 2.5rem; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2); 
+            max-width: 500px; 
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        h1 { color: #1e40af; text-align: center; margin-bottom: 1.5rem; font-size: 1.6rem; }
+        h2 { color: #374151; margin-bottom: 1rem; font-size: 1.3rem; }
+        .boas-vindas { text-align: center; padding: 1rem 0; }
+        .boas-vindas .icone { font-size: 3rem; margin-bottom: 1rem; }
+        .boas-vindas p { color: #4b5563; font-size: 1.1rem; line-height: 1.6; }
+        
+        /* Caixa de Senha */
+        .senha-box { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb; }
+        .senha-box h3 { color: #374151; margin-bottom: 0.8rem; font-size: 1rem; }
+        input { 
+            width: 100%; 
+            padding: 0.9rem 1rem; 
+            border: 2px solid #d1d5db; 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            margin-bottom: 1rem;
+            transition: border-color 0.3s;
+        }
+        input:focus { outline: none; border-color: #3b82f6; }
+        button { 
+            width: 100%; 
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); 
+            color: white; 
+            border: none; 
+            padding: 0.9rem 1.5rem; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-2px); }
+        .btn-vermelho { background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%); margin-top: 0.8rem; }
+        
+        /* Painel de Dados */
+        .painel { margin-top: 1.5rem; }
+        .estatistica { display: flex; justify-content: space-around; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .caixa { text-align: center; padding: 1rem; background: #eff6ff; border-radius: 10px; min-width: 120px; }
+        .numero { font-size: 1.8rem; font-weight: bold; color: #1d4ed8; }
+        .rotulo { font-size: 0.9rem; color: #6b7280; margin-top: 0.3rem; }
+        ul { list-style: none; margin-top: 1rem; max-height: 350px; overflow-y: auto; }
+        li { 
+            padding: 0.9rem; 
+            border-bottom: 1px solid #e5e7eb; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        li:hover { background: #f9fafb; }
+        .ip { font-family: monospace; color: #1d4ed8; font-weight: 500; }
+        .hora { color: #6b7280; font-size: 0.9rem; }
+        .erro { color: #dc2626; margin-top: 0.8rem; text-align: center; display: none; }
+        .escondido { display: none !important; }
+        .aviso { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem; border-radius: 6px; margin-top: 1rem; font-size: 0.9rem; color: #92400e; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <!-- Página do Visitante -->
+        <div id="pagina-visita">
+            <div class="boas-vindas">
+                <div class="icone">✅</div>
+                <h1>oi, seja bem vindo!</h1>
+                <p>Obrigado por visitar,tenha um otimo dia(noite).</p>
+            </div>
+            
+            <!-- Área da Senha -->
+            <div class="senha-box">
+                <h3>🔐 Área — diga seu nome para saber mais</h3>
+                <input type="password" id="campo-senha" placeholder="Digite a senha...">
+                <button onclick="verificarSenha()">Entrar no Painel</button>
+                <p class="erro" id="mensagem-erro">❌ preechimento transbordado! Tente mais tarde.</p>
+            </div>
+        </div>
+
+        <!-- Painel de Administração (só aparece com a senha certa) -->
+        <div id="painel-dados" class="escondido">
+            <h1>📊 Painel de Acessos</h1>
+            
+            <div class="estatistica">
+                <div class="caixa">
+                    <div class="numero" id="total">0</div>
+                    <div class="rotulo">Total de Acessos</div>
+                </div>
+                <div class="caixa">
+                    <div class="numero" id="unicos">0</div>
+                    <div class="rotulo">IPs Únicos</div>
+                </div>
+            </div>
+
+            <h3>📋 Lista de Acessos:</h3>
+            <ul id="lista"></ul>
+
+            <div class="aviso">
+                ⚠️ Os dados ficam salvos no navegador. Se o cache for limpo, os registros podem ser perdidos.
+            </div>
+
+            <button class="btn-vermelho" onclick="limparRegistros()">🗑️ Limpar Todos os Registros</button>
+            <button onclick="sairPainel()" style="margin-top: 1rem;">🔒 Sair do Painel</button>
+        </div>
+    </div>
+
+    <script>
+        // ================= CONFIGURAÇÕES =================
+        // 🔑 MUDE A SENHA AQUI — Coloque a senha que VOCÊ quiser!
+        const SENHA_CORRETA = "123123"; // ← Troque por sua senha!
+        // ==================================================
+
+        // Pegar ou inicializar a lista de acessos
+        function getAcessos() {
+            const salvos = localStorage.getItem('registros_acessos');
+            return salvos ? JSON.parse(salvos) : [];
+        }
+
+        // Salvar lista no armazenamento local
+        function salvarAcessos(lista) {
+            localStorage.setItem('registros_acessos', JSON.stringify(lista));
+        }
+
+        // Registrar o acesso automaticamente
+        async function registrarAcesso() {
+            const acessos = getAcessos();
+            
+            // Pegar IP do visitante
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const dados = await res.json();
+                const ip = dados.ip;
+                const hora = new Date().toLocaleString('pt-BR');
+
+                // Adicionar novo registro
+                acessos.unshift({ ip, hora });
+
+                // Limitar a 100 registros (não deixar crescer demais)
+                if (acessos.length > 100) acessos.pop();
+
+                salvarAcessos(acessos);
+                console.log('✅ Acesso registrado:', ip, hora);
+            } catch (erro) {
+                console.log('Erro ao registrar IP:', erro);
+            }
+        }
+
+        // Verificar se a senha está correta
+        function verificarSenha() {
+            const senhaDigitada = document.getElementById('campo-senha').value;
+            
+            if (senhaDigitada === SENHA_CORRETA) {
+                // Senha certa → mostrar painel
+                document.getElementById('pagina-visita').classList.add('escondido');
+                document.getElementById('painel-dados').classList.remove('escondido');
+                carregarDados();
+            } else {
+                // Senha errada → mostrar mensagem
+                const erro = document.getElementById('mensagem-erro');
+                erro.style.display = 'block';
+                document.getElementById('campo-senha').value = '';
+                setTimeout(() => erro.style.display = 'none', 3000);
+            }
+        }
+
+        // Carregar e mostrar os dados no painel
+        function carregarDados() {
+            const acessos = getAcessos();
+            const lista = document.getElementById('lista');
+            lista.innerHTML = '';
+
+            // Atualizar estatísticas
+            document.getElementById('total').textContent = acessos.length;
+            const ipsUnicos = [...new Set(acessos.map(a => a.ip))];
+            document.getElementById('unicos').textContent = ipsUnicos.length;
+
+            // Mostrar lista
+            if (acessos.length === 0) {
+                lista.innerHTML = '<li style="color: #6b7280;">Nenhum acesso registrado ainda.</li>';
+                return;
+            }
+
+            acessos.forEach(reg => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="ip">${reg.ip}</span>
+                    <span class="hora">${reg.hora}</span>
+                `;
+                lista.appendChild(li);
+            });
+        }
+
+        // Limpar todos os registros
+        function limparRegistros() {
+            if (confirm('⚠️ Tem certeza? Isso apaga TODOS os registros e NÃO tem como desfazer!')) {
+                localStorage.removeItem('registros_acessos');
+                carregarDados();
+                alert('✅ Registros apagados!');
+            }
+        }
+
+        // Sair do painel
+        function sairPainel() {
+            document.getElementById('painel-dados').classList.add('escondido');
+            document.getElementById('pagina-visita').classList.remove('escondido');
+            document.getElementById('campo-senha').value = '';
+        }
+
+        // Permitir apertar ENTER para digitar a senha
+        document.getElementById('campo-senha').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') verificarSenha();
+        });
+
+        // Registrar acesso quando a página carregar
+        window.addEventListener('load', registrarAcesso);
+    </script>
+</body>
+</html>
